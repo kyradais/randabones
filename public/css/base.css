@@ -1,0 +1,21 @@
+
+:root{--lw:208px;--rw:208px;--th:190px;--tp:230px;--rail:26px;
+  --bg0:#16181c;--bg1:#22252a;--bg2:#2b2f35;--bg3:#363b42;--line:#3a4048;--tx:#d9dce1;--mut:#8a919b;
+  --bone:#e6b23e;--sel:#4cc9f0;--anim:#e8743b;--bad:#e5484d;--accent:#27455a;
+  --axis-x:#e5484d;--axis-y:#30a46c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg0);color:var(--tx);font:12.5px/1.35 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer;min-height:26px}
+button:hover{background:var(--bg3)}
+button.on{background:var(--accent);border-color:var(--sel);color:#fff}
+button.stub{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+button:disabled{opacity:.4;cursor:default}button:disabled:hover{background:var(--bg2)}
+input,select{background:var(--bg0);border:1px solid var(--line);border-radius:4px;padding:2px 5px;min-height:24px;min-width:0}
+input:disabled{opacity:.5}input.dirty{border-color:var(--anim);background:#3a2417}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.grow{flex:1}.mut{color:var(--mut)}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--bg3) transparent}

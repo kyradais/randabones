@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" width="300" height="60" role="img" aria-label="Randabones">
+  <title>Randabones</title>
+  <defs>
+    <linearGradient id="rbFrame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f35"/>
+      <stop offset="1" stop-color="#16181c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- frame -->
+  <rect x="1" y="1" width="298" height="58" rx="8" fill="url(#rbFrame)" stroke="#3a4048" stroke-width="2"/>
+  <rect x="7.5" y="7.5" width="285" height="45" rx="5" fill="none" stroke="#27455a" stroke-width="1.5"/>
+
+  <!-- accent corners -->
+  <path d="M7.5 18 V12.5 A5 5 0 0 1 12.5 7.5 H18" fill="none" stroke="#4cc9f0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M282 7.5 H287.5 A5 5 0 0 1 292.5 12.5 V18" fill="none" stroke="#e6b23e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M292.5 42 V47.5 A5 5 0 0 1 287.5 52.5 H282" fill="none" stroke="#e8743b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 52.5 H12.5 A5 5 0 0 1 7.5 47.5 V42" fill="none" stroke="#30a46c" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- wordmark -->
+  <text x="150" y="40" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif" font-size="30" font-weight="700" letter-spacing="0.5" fill="#e6b23e">Randabones</text>
+</svg>

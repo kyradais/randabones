@@ -1,0 +1,12 @@
+{
+  "name": "randabones",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web-based 2D skeletal bone animation editor",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
+

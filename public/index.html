@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Randabones</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/frame.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/center.css">
+<link rel="stylesheet" href="css/overlays.css">
+</head>
+<body class="setup">
+<div id="app">
+  <nav id="menubar"><b class="brand">Randabones</b><div id="menus"></div><span class="grow"></span><span class="mut" id="skname">skeleton.json</span></nav>
+
+  <div id="toolbar">
+    <div class="seg" id="modes"><button data-mode="setup" class="on" title="Setup mode: edit the skeleton and its setup pose">Setup</button><button data-mode="animate" title="Animate mode: pose bones and set keys">Animate</button></div>
+    <div class="grp"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button></div>
+    <i class="sep"></i>
+    <div class="grp toggles">
+      <button data-show="bones" class="on" title="Show bones">Bones</button>
+      <button data-show="images" class="on" title="Show images">Images</button>
+      <button data-show="grid" class="on" title="Show grid">Grid</button>
+      <button data-show="axes" class="on" title="Show axes">Axes</button>
+      <button data-show="mesh" class="on" title="Show mesh wireframes and vertices">Mesh</button>
+    </div>
+    <i class="sep"></i>
+    <div class="grp snapgrp"><button id="snap" title="Snap to grid (G): create, move, rotate, scale and shear use the steps on the right">Snap</button><div class="fld has-axis axis-snap-p" title="Grid step (world units)"><span class="axis-badge">#</span><input id="snapp" type="number" value="10" min="1" aria-label="Grid step"></div><div class="fld has-axis axis-snap-a" title="Angle step (degrees)"><span class="axis-badge">∠</span><input id="snapa" type="number" value="15" min="1" max="90" aria-label="Angle step"></div></div>
+    <span class="grow"></span>
+    <label class="sel">Skin <select id="skinsel" title="Active skin (preview and editing)"></select></label>
+    <i class="sep"></i>
+    <label class="sel">Layout <select id="lprof" title="Layout profile"></select></label>
+    <button id="lsave" title="Save the current panel layout as a profile (Window > Save layout profile)">Save</button>
+    <button id="ldel" title="Delete the selected layout profile">Delete</button>
+    <button id="focus" title="Focus mode (F): hide / restore all panels around the viewport">⛶</button>
+  </div>
+
+  <aside id="left">
+    <div class="rail" id="lrail"><button id="lexp" class="rexp" title="Expand the left column">›</button><button data-sec="tree">Tree</button></div>
+    <section class="panel" id="treep"><h3><button class="chev" id="trchev" aria-expanded="true" title="Collapse / expand the Tree">▾</button><span>Tree</span><span class="grow"></span><button class="hbtn" id="lcol" title="Collapse the left column">«</button></h3><div id="tree" class="scroll"></div></section>
+    <div class="split v" id="sp-l" title="Drag to resize · drag to the edge to collapse · double-click to reset"></div>
+  </aside>
+
+  <div id="center">
+  <main id="viewport">
+    <canvas id="cv"></canvas>
+    <div id="palette" role="toolbar" aria-label="Tools">
+      <div class="grp v" id="tools">
+        <button data-tool="select" title="Select (V)">⬉</button>
+        <button data-tool="pan" title="Pan canvas (H) — or drag with the middle / right mouse button">✋</button>
+        <button data-tool="create" title="Create bone (B)">🦴</button>
+        <button data-tool="translate" title="Translate (T)">✥</button>
+        <button data-tool="rotate" title="Rotate (R)">↻</button>
+        <button data-tool="scale" title="Scale (S) · Shift = X only · Alt = Y only">⤢</button>
+        <button data-tool="shear" title="Shear (D) · Shift = Y axis">◩</button>
+      </div>
+      <i class="hsep"></i>
+      <div class="grp v">
+        <button id="bslot" title="New empty slot on the selected bone">▭</button>
+        <button id="bimg" title="Attach the selected image to the selected bone (region attachment)">🖼</button>
+      </div>
+      <i class="hsep"></i>
+      <div class="grp v">
+        <button id="bik" title="IK constraint: select 1–2 bones (a bone and its parent), press this, then click the target bone — or empty space to create one">⛓</button>
+        <button id="btc" title="Transform constraint: select 1 or more bones, press this, then click the target bone — or empty space to create one">⇄</button>
+        <button class="stub" data-todo="Path constraint" title="Path constraint">∿</button>
+      </div>
+      <i class="hsep"></i>
+      <div class="grp v">
+        <button id="bmesh" title="Edit Mesh (toggle mesh vertex editing on selected mesh attachment)">⬡</button>
+        <button id="bweights" title="Weight Editor (toggle bone weights editor on selected mesh attachment)">◍</button>
+      </div>
+    </div>
+    <div id="hud"><span id="coord">x 0 · y 0</span><span id="zoom">100%</span></div>
+    <div id="vtools">
+      <button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zfit" title="Reset view">⌂</button>
+    </div>
+    <div id="mesh-panel" class="floating-panel mesh-hud" hidden>
+      <div class="mesh-hud-title">⬡ Mesh</div>
+      <div class="mesh-hud-info" id="mesh-panel-info">0 verts · 0 tris</div>
+      <div class="mesh-hud-tools">
+        <div class="seg" id="mesh-mode-seg">
+          <button id="mesh-tool-select" class="on" title="Select / Modify vertices (V)">Modify</button>
+          <button id="mesh-tool-create" title="Create / Add interior vertices">Create</button>
+        </div>
+        <button id="mesh-triangulate-btn" title="Auto-triangulate mesh with Delaunay">Triangulate</button>
+        <button id="mesh-trace-btn" title="Generate mesh from image alpha outline">Auto Trace</button>
+        <button id="mesh-del-btn" title="Delete selected vertices (Del / Backspace)">Delete</button>
+        <button id="mesh-reset-btn" title="Reset mesh to quad hull">Reset</button>
+      </div>
+      <button id="mesh-exit-btn" class="mesh-hud-close" title="Exit Mesh Edit (Esc)">Done</button>
+    </div>
+
+    <div id="weight-panel" class="floating-panel mesh-hud weight-hud" hidden>
+      <div class="mesh-hud-title">◍ Weights</div>
+      <div class="mesh-hud-info" id="weight-panel-info">Select vertex</div>
+      <div class="mesh-hud-tools">
+        <div class="seg" id="weight-display-seg" title="Weight display overlay mode">
+          <button id="weight-disp-none" title="Normal wireframe (no color overlay)">◻</button>
+          <button id="weight-disp-pie" title="Pie / slices vertex weight display">◔</button>
+          <button id="weight-disp-smooth" class="on" title="Smooth blended bone influence heatmap">▦</button>
+        </div>
+        <button id="weight-auto-btn" title="Auto-calculate bone weights">Auto</button>
+        <button id="weight-clear-btn" title="Clear all bone weights from mesh">Clear</button>
+        <button id="weight-smooth-btn" title="Smooth / Relax weights of selected vertices">Smooth</button>
+        <button id="weight-prune-btn" title="Prune small weights (< 2%)">Prune</button>
+      </div>
+      <button id="weight-exit-btn" class="mesh-hud-close" title="Exit Weight Edit (Esc)">Done</button>
+    </div>
+
+    <div id="weight-sidebar" class="floating-panel weight-side-panel" hidden>
+      <div class="weight-side-title">Bone Weights</div>
+      <div id="weight-inspector" class="mesh-weights-inspector"></div>
+    </div>
+    <div id="hint"></div>
+  </main>
+
+  <section id="timeline">
+    <div class="split h" id="sp-t" title="Drag to resize · drag to the edge to collapse · double-click to reset"></div>
+    <div id="deck-tabs-bar" class="tabbar">
+      <div class="tabs" id="deck-mode-tabs">
+        <button id="tab-deck-setup" class="deck-mode-tab on" title="Setup Deck (Assets &amp; Library)">Setup Deck</button>
+        <button id="tab-deck-animate" class="deck-mode-tab" title="Timeline Deck (Dopesheet &amp; Graph)">Timeline</button>
+      </div>
+      <div class="tg end" style="margin-left:auto;padding-right:8px;display:flex;align-items:center;">
+        <button class="hbtn" id="tlcol" aria-expanded="true" title="Collapse / expand bottom panel">▾</button>
+      </div>
+    </div>
+    <div id="deck-setup" class="deck-pane">
+      <div id="deck-setup-head" class="deck-side-rail">
+        <div class="tabs" id="deck-setup-tabs">
+          <button data-dp="images" class="on" title="Images"><span class="dp-ic">🖼</span><span class="dp-txt">Images</span></button>
+          <button data-dp="skins" title="Skins"><span class="dp-ic">◧</span><span class="dp-txt">Skins</span></button>
+          <button data-dp="anims" title="Animations"><span class="dp-ic">⏱</span><span class="dp-txt">Anims</span></button>
+          <button data-dp="events" title="Events"><span class="dp-ic">✦</span><span class="dp-txt">Events</span></button>
+        </div>
+      </div>
+      <div id="deck-setup-body" class="scroll">
+        <div class="dpane on scroll" data-dp="images">
+          <div class="bar">
+            <button id="d-imp" title="Import PNG / JPEG / WebP / GIF images">Import…</button>
+            <button id="d-iadd" title="Attach the selected image to the selected bone (or double-click it)">Attach</button>
+            <button id="d-iren" title="Rename the selected image">Rename</button>
+            <button id="d-irem" title="Remove the selected image">Remove</button>
+            <div class="tg end"><button id="d-iview-grid" class="on" title="Grid View">⊞</button><button id="d-iview-list" title="Detail / List View">☰</button></div>
+          </div>
+          <div class="empty" id="d-imgempty">No images yet.<br>Drag image files here or onto the viewport, or use Import…</div>
+          <ul class="list thumbs grid-view" id="d-imglist"></ul>
+        </div>
+        <div class="dpane scroll" data-dp="skins">
+          <div class="bar"><button id="d-snew" title="New skin">+ New</button><button id="d-sdup" title="Duplicate what the active skin shows">Duplicate</button><button id="d-scomb" title="Combine skins into a new skin">Combine</button><button id="d-sren" title="Rename">Rename</button><button id="d-sdel" title="Delete">Delete</button></div>
+          <ul class="list" id="d-skinlist"></ul>
+        </div>
+        <div class="dpane scroll" data-dp="anims">
+          <div class="bar"><button id="d-anew" title="New animation">+ New</button><button id="d-adup" title="Duplicate the current animation">Duplicate</button><button id="d-aren" title="Rename">Rename</button><button id="d-adel" title="Delete">Delete</button></div>
+          <ul class="list" id="d-animlist"></ul>
+        </div>
+        <div class="dpane scroll" data-dp="events">
+          <div class="bar"><button id="d-evnew" title="New event">+ New</button><button id="d-evren" title="Rename the selected event">Rename</button><button id="d-evdel" title="Delete the selected event">Delete</button></div>
+          <div class="empty" id="d-evempty">No events yet.</div>
+          <ul class="list" id="d-evlist"></ul>
+        </div>
+      </div>
+    </div>
+    <div id="deck-animate" class="deck-pane">
+      <div id="tlhead">
+        <div class="tg">
+          <label class="sel"><select id="animsel" title="Animation" aria-label="Animation"></select></label>
+          <div class="grp">
+            <button id="tfirst" title="First frame">⏮</button><button id="tprev" title="Previous frame (←)">◀</button>
+            <button id="tplay" title="Play / pause (Space)">▶</button>
+            <button id="tnext" title="Next frame (→)">▶|</button><button id="tlast" title="Last frame">⏭</button>
+          </div>
+          <label class="sel" title="Current frame">F <input id="tcur" type="number" value="0" min="0"></label>
+          <label class="sel" title="Frames per second">fps <input id="tfps" type="number" value="30" min="1"></label>
+          <label class="sel" title="Animation length in frames">len <input id="tdur" type="number" value="120" min="1"></label>
+        </div>
+        <div class="tg">
+          <button id="tkey" title="Set keys on all channels of the selected bone (K)">◆ Key</button>
+          <button id="tauto" title="Auto key: every edit made in Animate mode creates a key">Auto</button>
+          <button id="tloop" title="Loop the current animation" aria-label="Loop">🔁</button>
+          <div class="seg"><button id="clin" title="Linear interpolation for the selected keys" aria-label="Linear">／</button><button id="cstep" title="Stepped (hold) interpolation for the selected keys" aria-label="Step">⌐</button><button id="cbez" title="Smooth (Bezier) interpolation for the selected keys" aria-label="Bezier">〜</button></div>
+          <select id="cpre" title="Apply an easing preset to the selected keys" aria-label="Easing presets"><option value="">Easing…</option><option value="0.42,0,0.58,1">Ease in-out</option><option value="0.42,0,1,1">Ease in</option><option value="0,0,0.58,1">Ease out</option><option value="0.34,1.56,0.64,1">Back out (overshoot)</option><option value="0.36,0,0.66,-0.56">Back in</option></select>
+        </div>
+        <div class="tg end">
+          <div class="seg"><button id="vdope" class="on" title="Dopesheet" aria-label="Dopesheet">☰ Dope</button><button id="vgraph" title="Graph editor: value curves and Bezier handles of the selected bone" aria-label="Graph">📈 Graph</button></div>
+          <label class="sel" title="Timeline zoom"><input id="tzoom" type="range" min="4" max="30" value="12" aria-label="Timeline zoom"></label>
+        </div>
+      </div>
+      <div id="tlbody" class="scroll"></div>
+      <div id="graphwrap" hidden><canvas id="graph"></canvas><div id="gch"></div><button id="gfit" title="Fit the value range (or double-click empty space)">Fit</button></div>
+    </div>
+  </section>
+  </div>
+
+  <aside id="right">
+    <div class="split v" id="sp-r" title="Drag to resize · drag to the edge to collapse · double-click to reset"></div>
+    <div class="rail" id="rrail"><button id="rexp" class="rexp" title="Expand the right column">‹</button><button data-p="props">Inspector</button><button data-p="drawOrder">Draw Order</button><button data-p="events">Events</button></div>
+    <div class="tabbar"><div class="tabs" id="rtabs">
+      <button data-p="props" class="on" title="Properties Inspector">Inspector</button><button data-p="drawOrder" title="Draw Order">Draw Order</button><button data-p="events" title="Events">Events</button>
+    </div><button class="hbtn" id="rcol" title="Collapse the right column">»</button></div>
+    <div class="rpane on scroll" data-p="props" id="propsp">
+      <div id="props" class="scroll"></div>
+    </div>
+    <div class="rpane scroll" data-p="drawOrder">
+      <div class="bar">
+        <button id="do-up" title="Move selected slot forward in draw order">▲ Up</button>
+        <button id="do-down" title="Move selected slot backward in draw order">▼ Down</button>
+        <button id="do-top" title="Move selected slot to front">▲▲ To Front</button>
+        <button id="do-bottom" title="Move selected slot to back">▼▼ To Back</button>
+      </div>
+      <div class="empty" id="doempty">No slots yet.</div>
+      <ul class="list" id="draworderlist"></ul>
+    </div>
+    <div class="rpane scroll" data-p="events">
+      <div class="bar"><button id="evnew" title="New event">+ New</button><button id="evren" title="Rename the selected event">Rename</button><button id="evdel" title="Delete the selected event">Delete</button><button id="evkey" title="Set / remove a key for the selected event at the playhead (Animate mode)">◆ Key</button></div>
+      <div class="empty" id="evempty">No events yet.<br>Events fire at a frame during playback so your game can react (footsteps, sounds…).</div>
+      <ul class="list" id="evlist"></ul>
+      <div id="evform" class="evf" hidden><div class="ph">Defaults</div><label>Int <input id="evint" type="number" step="1"></label><label>Float <input id="evfloat" type="number" step="any"></label><label>String <input id="evstr" type="text"></label></div>
+      <div id="evkeyform" class="evf" hidden><div class="ph">Key overrides — <span id="evkname"></span></div><label>Int <input id="evkint" type="number" step="1"></label><label>Float <input id="evkfloat" type="number" step="any"></label><label>String <input id="evkstr" type="text"></label></div>
+      <div class="ph evh">Fired events <button id="evclr" title="Clear the log">Clear</button></div>
+      <ul class="log" id="evlog"></ul>
+    </div>
+  </aside>
+
+<dialog id="welcomedlg" class="welcome-modal">
+  <div class="welcome-shell">
+    <header class="welcome-header">
+      <div class="welcome-brand">
+        <div class="welcome-badge">🦴</div>
+        <div>
+          <h2 class="welcome-title">Randabones <span class="welcome-version">2D</span></h2>
+          <p class="welcome-tagline">Skeletal bone rigging & animation studio</p>
+        </div>
+      </div>
+      <button type="button" class="wel-btn-icon" id="wel-close" title="Close" aria-label="Close">✕</button>
+    </header>
+
+    <main class="welcome-body">
+      
+      <section class="wel-step wel-step-choices act" id="wel-step-choices">
+        <div class="wel-grid-choices">
+          <div class="wel-card" id="wel-act-empty" tabindex="0" role="button">
+            <div class="wel-card-badge">Clean</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-dasharray="2 3" opacity="0.3"/>
+                <circle cx="30" cy="30" r="5" fill="var(--sel)"/>
+                <line x1="30" y1="30" x2="46" y2="18" stroke="var(--sel)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="46" cy="18" r="3.5" fill="var(--accent)"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>New Empty Project</h3>
+              <p>Fresh skeleton with root bone. Configure project settings before starting.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">1 Bone · Clean</span>
+              <span class="wel-action-label">Configure & Start →</span>
+            </div>
+          </div>
+
+          <div class="wel-card highlighted" id="wel-demo" tabindex="0" role="button">
+            <div class="wel-card-badge pro">Instant Play</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <circle cx="30" cy="46" r="4" fill="var(--sel)"/>
+                <line x1="30" y1="46" x2="30" y2="24" stroke="var(--sel)" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="30" cy="24" r="4" fill="var(--sel)"/>
+                <line x1="30" y1="24" x2="30" y2="12" stroke="var(--sel)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="30" cy="12" r="4" fill="var(--accent)"/>
+                <line x1="30" y1="24" x2="16" y2="32" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="24" x2="44" y2="32" stroke="#ffb74d" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Sample Rig Demo</h3>
+              <p>5-bone articulated character with pre-keyed walk animation loop.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">5 Bones · Walk Anim</span>
+              <span class="wel-action-label">Configure & Start →</span>
+            </div>
+          </div>
+
+          <div class="wel-card" id="wel-open" tabindex="0" role="button">
+            <div class="wel-card-badge">Disk</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <path d="M12 20 L24 20 L30 26 L48 26 A2 2 0 0 1 50 28 L50 44 A2 2 0 0 1 48 46 L12 46 A2 2 0 0 1 10 44 L10 22 A2 2 0 0 1 12 20 Z" fill="none" stroke="var(--sel)" stroke-width="2"/>
+                <line x1="22" y1="36" x2="38" y2="36" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="28" x2="30" y2="42" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Open Project</h3>
+              <p>Load existing project from disk (.rbones or legacy json file).</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">Existing File</span>
+              <span class="wel-action-label">Browse Files →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="wel-step wel-step-setup" id="wel-step-setup">
+        <div class="wel-setup-header">
+          <button type="button" class="wel-btn-back" id="wel-btn-back" title="Back to welcome page">← Back to Welcome Page</button>
+          <div class="wel-setup-rig-title" id="wel-setup-rig-desc">Project Configuration</div>
+        </div>
+
+        <form class="wel-custom-form" id="wel-form" onsubmit="return false;">
+          <input type="hidden" id="wel-rig-type" name="wel-rig" value="empty">
+
+          <div class="wel-form-group">
+            <label for="wel-name" class="wel-label">Project Name</label>
+            <div class="wel-input-wrap">
+              <input id="wel-name" name="pname" type="text" value="skeleton" maxlength="60" placeholder="project-name" autocomplete="off">
+              <span class="wel-ext">.rbones</span>
+            </div>
+          </div>
+
+          <div class="wel-form-row">
+            <div class="wel-form-group">
+              <label for="wel-fps" class="wel-label">FPS</label>
+              <div class="wel-num-picker">
+                <button type="button" class="wel-step-btn" data-step-for="wel-fps" data-dir="-1" title="Decrease FPS">–</button>
+                <input id="wel-fps" name="pfps" type="number" value="30" min="1" max="120" step="1">
+                <button type="button" class="wel-step-btn" data-step-for="wel-fps" data-dir="1" title="Increase FPS">+</button>
+              </div>
+            </div>
+            <div class="wel-form-group">
+              <label for="wel-dur" class="wel-label">Duration (Frames)</label>
+              <div class="wel-num-picker">
+                <button type="button" class="wel-step-btn" data-step-for="wel-dur" data-dir="-5" title="Decrease duration">–</button>
+                <input id="wel-dur" name="pdur" type="number" value="60" min="1" max="9999" step="1">
+                <button type="button" class="wel-step-btn" data-step-for="wel-dur" data-dir="5" title="Increase duration">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wel-form-submit">
+            <button type="button" id="wel-custom-create" class="wel-submit-btn">
+              <span>🚀</span> Start Project
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="welcome-footer">
+      <label class="welcome-check">
+        <input type="checkbox" id="wel-dont-show"> Don't show automatically on startup
+      </label>
+      <div class="welcome-tip">Press <kbd>Esc</kbd> to dismiss</div>
+    </footer>
+  </div>
+</dialog>
+<dialog id="exportdlg" class="welcome-modal export-modal">
+  <div class="welcome-shell">
+    <header class="welcome-header">
+      <div class="welcome-brand">
+        <div class="welcome-badge">📦</div>
+        <div>
+          <h2 class="welcome-title">Export Project</h2>
+          <p class="welcome-tagline">Choose format to export skeleton, animations, or atlas</p>
+        </div>
+      </div>
+      <button type="button" class="wel-btn-icon" id="export-close" title="Close" aria-label="Close">✕</button>
+    </header>
+
+    <main class="welcome-body">
+      <section class="wel-step act">
+        <div class="export-grid">
+          <div class="wel-card" id="exp-act-json" tabindex="0" role="button">
+            <div class="wel-card-badge">JSON</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <rect x="14" y="10" width="32" height="40" rx="4" fill="none" stroke="var(--sel)" stroke-width="2"/>
+                <path d="M22 22 L26 26 L22 30" fill="none" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="30" x2="38" y2="30" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"/>
+                <line x1="22" y1="38" x2="38" y2="38" stroke="currentColor" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Export runtime JSON</h3>
+              <p>Clean skeleton and animation data (.json) without editor metadata. Ideal for game engines and custom web integrations.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">Game Engine · JSON</span>
+              <span class="wel-action-label">Export JSON →</span>
+            </div>
+          </div>
+
+          <div class="wel-card highlighted" id="exp-act-html" tabindex="0" role="button">
+            <div class="wel-card-badge pro">Player</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <circle cx="30" cy="30" r="20" fill="none" stroke="var(--sel)" stroke-width="2"/>
+                <polygon points="26,20 40,30 26,40" fill="var(--sel)"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Export HTML</h3>
+              <p>Self-contained standalone HTML page with embedded runtime, animations, and interactive controls. Plays offline in any browser.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">Standalone · HTML</span>
+              <span class="wel-action-label">Export HTML →</span>
+            </div>
+          </div>
+
+          <div class="wel-card" id="exp-act-pack" tabindex="0" role="button">
+            <div class="wel-card-badge">Atlas</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <rect x="12" y="12" width="36" height="36" rx="3" fill="none" stroke="var(--sel)" stroke-width="2"/>
+                <rect x="16" y="16" width="14" height="14" fill="#38bdf8" opacity="0.6"/>
+                <rect x="32" y="16" width="12" height="20" fill="#a78bfa" opacity="0.6"/>
+                <rect x="16" y="32" width="28" height="12" fill="#34d399" opacity="0.6"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Export Pack Texture</h3>
+              <p>Packs all project images into an optimized spritesheet atlas image (.png) and metadata descriptor (.json).</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">Texture Atlas · PNG/JSON</span>
+              <span class="wel-action-label">Pack Atlas →</span>
+            </div>
+          </div>
+
+          <div class="wel-card" id="exp-act-dragonbones" tabindex="0" role="button">
+            <div class="wel-card-badge">5.5 Spec</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <path d="M16 44 L30 14 L44 44 Z" fill="none" stroke="var(--sel)" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="30" cy="28" r="4" fill="var(--accent)"/>
+                <line x1="22" y1="38" x2="38" y2="38" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Export DragonBones</h3>
+              <p>Exports 3 files compatible with DragonBones 5.5: skeleton data (_ske.json), texture atlas JSON (_tex.json), and texture image (_tex.png).</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">DragonBones 5.5 · Bundle</span>
+              <span class="wel-action-label">Export DragonBones →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="welcome-footer">
+      <div class="welcome-tip">Click any export format to start download</div>
+      <div class="welcome-tip">Press <kbd>Esc</kbd> to dismiss</div>
+    </footer>
+  </div>
+</dialog>
+<dialog id="importdlg" class="welcome-modal export-modal">
+  <div class="welcome-shell">
+    <header class="welcome-header">
+      <div class="welcome-brand">
+        <div class="welcome-badge">📥</div>
+        <div>
+          <h2 class="welcome-title">Import</h2>
+          <p class="welcome-tagline">Import skeleton data from Project / Runtime JSON or DragonBones 5.5 bundle</p>
+        </div>
+      </div>
+      <button type="button" class="wel-btn-icon" id="import-close" title="Close" aria-label="Close">✕</button>
+    </header>
+
+    <main class="welcome-body">
+      <section class="wel-step act">
+        <div class="export-grid">
+          <div class="wel-card" id="imp-act-json" tabindex="0" role="button">
+            <div class="wel-card-badge">JSON / RBONES</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <rect x="14" y="10" width="32" height="40" rx="4" fill="none" stroke="var(--sel)" stroke-width="2"/>
+                <path d="M30 18 L30 34 M23 27 L30 34 L37 27" fill="none" stroke="var(--sel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="20" y1="42" x2="40" y2="42" stroke="currentColor" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Import Project / Runtime JSON</h3>
+              <p>Load skeleton bones, slots, attachments, meshes, and animation tracks from a .rbones or .json file.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">Project · JSON / RBONES</span>
+              <span class="wel-action-label">Choose File →</span>
+            </div>
+          </div>
+
+          <div class="wel-card highlighted" id="imp-act-dragonbones" tabindex="0" role="button">
+            <div class="wel-card-badge pro">DragonBones 5.5</div>
+            <div class="wel-card-art">
+              <svg viewBox="0 0 60 60" class="wel-art-svg">
+                <path d="M16 44 L30 14 L44 44 Z" fill="none" stroke="var(--sel)" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="30" cy="28" r="4" fill="var(--accent)"/>
+                <path d="M30 20 L30 36 M25 31 L30 36 L35 31" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="wel-card-content">
+              <h3>Import DragonBones (3 files)</h3>
+              <p>Import DragonBones 5.5 bundle: select _ske.json, _tex.json, and _tex.png together to reconstruct bones, meshes, weights, and animations.</p>
+            </div>
+            <div class="wel-card-footer">
+              <span class="wel-spec-tag">3 Files · SKE / TEX / PNG</span>
+              <span class="wel-action-label">Select 3 Files →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="welcome-footer">
+      <div class="welcome-tip">Select any import card to choose file(s) from disk</div>
+      <div class="welcome-tip">Press <kbd>Esc</kbd> to dismiss</div>
+    </footer>
+  </div>
+</dialog>
+
+
+
+
+</div>
+<div id="toast"></div>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/math.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/guards.js"></script>
+<script src="js/model/bones.js"></script>
+<script src="js/model/sample-rig.js"></script>
+<script src="js/model/serialize.js"></script>
+<script src="js/anim/curves.js"></script>
+<script src="js/model/weights.js"></script>
+<script src="js/anim/tc-solver.js"></script>
+
+<script src="js/anim/pose.js"></script>
+<script src="js/anim/ik-solver.js"></script>
+<script src="js/anim/keys.js"></script>
+<script src="js/anim/animations.js"></script>
+<script src="js/anim/events.js"></script>
+<script src="js/edit/selection.js"></script>
+<script src="js/edit/snapping.js"></script>
+<script src="js/edit/bone-ops.js"></script>
+<script src="js/edit/reparent.js"></script>
+<script src="js/edit/slots.js"></script>
+<script src="js/anim/draw-order.js"></script>
+<script src="js/edit/images.js"></script>
+<script src="js/edit/skins.js"></script>
+<script src="js/edit/ik.js"></script>
+<script src="js/edit/tc.js"></script>
+<script src="js/view/mesh.js"></script>
+
+<script src="js/view/viewport.js"></script>
+<script src="js/view/pointer.js"></script>
+<script src="js/ui/tree.js"></script>
+<script src="js/ui/properties.js"></script>
+<script src="js/ui/timeline.js"></script>
+<script src="js/ui/graph.js"></script>
+<script src="js/ui/toolbar.js"></script>
+<script src="js/io/zip.js"></script>
+<script src="js/io/dragonbones.js"></script>
+<script src="js/io/project.js"></script>
+<script src="js/io/history.js"></script>
+<script src="js/io/files.js"></script>
+<script src="js/io/export-player.js"></script>
+<script src="js/io/texturepacker.js"></script>
+<script src="js/ui/layout.js"></script>
+<script src="js/ui/contextmenu.js"></script>
+<script src="js/ui/menus.js"></script>
+<script src="js/ui/keyboard.js"></script>
+<script src="js/ui/refresh.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+
+#app{position:relative;height:100%;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);grid-template-rows:30px 40px minmax(0,1fr)}
+#menubar,#toolbar{grid-column:1/4}
+#left{grid-column:1;grid-row:3}#center{grid-column:2;grid-row:3}#right{grid-column:3;grid-row:3}
+#menubar{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg1);border-bottom:1px solid var(--line);position:relative;z-index:60}
+.brand{color:var(--bone);margin-right:10px;font-size:14px;letter-spacing:.2px}
+#menus{display:flex}
+.mn{position:relative}
+.mn>button{background:none;border:0;border-radius:4px;min-height:24px}
+.mn.open>button,.mn>button:hover{background:var(--bg3)}
+.dd{display:none;position:absolute;top:100%;left:0;min-width:230px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:4px;z-index:80;box-shadow:0 10px 30px #000a}
+.mn.open .dd{display:block}
+.dd div{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:5px 10px;cursor:pointer;border-radius:4px}
+.dd div:hover{background:var(--accent)}
+.dd div.stub{opacity:.5}.dd em{font-style:normal;color:var(--mut)}.dd .ck{display:inline-block;width:14px;color:var(--sel)}
+.msep{height:1px;background:var(--line);margin:3px 4px}
+#toolbar{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg1);border-bottom:1px solid var(--line);position:relative;z-index:50;min-width:0;overflow:hidden}
+.grp{display:flex;gap:3px;align-items:center}.grp button{min-width:28px;padding:2px 7px}
+.toggles button{font-size:12px}
+.sep{width:1px;height:20px;background:var(--line);flex:none}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+#modes button.on[data-mode=animate]{background:var(--anim);border-color:var(--anim)}
+label.sel{display:flex;align-items:center;gap:5px;color:var(--mut)}
+#toolbar select{max-width:140px}#snapp,#snapa{width:46px}
+.snapgrp .fld{width:auto}
+.snapgrp .fld input{padding-left:14px;width:52px}
+.axis-snap-p .axis-badge{color:var(--sel)}
+.axis-snap-a .axis-badge{color:var(--bone)}
+#focus{min-width:30px;font-size:14px}#focus.on{background:var(--accent)}

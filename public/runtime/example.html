@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8"><title>Randabones runtime example</title>
+<style>html,body{margin:0;height:100%;background:#1a1c20}canvas{display:block;width:100%;height:100%}</style>
+<canvas id="c"></canvas>
+<script src="randabones-runtime.js"></script>
+<script>
+// Put a project file saved with File > Save JSON next to this page as "skeleton.json" and serve the folder (npm start → /runtime/example.html).
+fetch('skeleton.json').then(r => r.json()).then(data => Randabones.Player(document.getElementById('c'), data));
+</script>
